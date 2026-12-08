@@ -1,0 +1,67 @@
+/* To-Do Tome wireframe prototype: shared styles.
+   Screen-specific styles live in screens.css, copied from the wireframe boards. */
+
+html, body { margin: 0; height: 100%; }
+body { background: #2B2421; overflow: hidden; -webkit-font-smoothing: antialiased; }
+* { -webkit-tap-highlight-color: transparent; }
+
+#stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+#phone {
+  width: 393px; height: 852px; flex: none; position: relative; overflow: hidden;
+  background: #F3EBDD; color: #210203; font-family: Montserrat, sans-serif;
+  transform-origin: center center; border-radius: 28px;
+  box-shadow: 0 0 0 10px #15110F, 0 30px 80px rgba(0,0,0,.55);
+}
+#phone.full { border-radius: 0; box-shadow: none; }
+
+/* From every wireframe board */
+a { color: #1E352F; text-decoration: none; }
+a:hover { color: #2E6B52; }
+.ph {
+  background: #E4D9C3; border: 1.5px dashed #A8967A; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; color: #5C4B3B;
+  font: 600 10px Montserrat, sans-serif; letter-spacing: .08em; text-transform: uppercase;
+  text-align: center; padding: 4px;
+}
+
+/* Buttons that are links or plain buttons share the wireframe look */
+button { font-family: Montserrat, sans-serif; color: inherit; }
+a, button, [data-go], [data-act] { cursor: pointer; }
+:focus-visible { outline: 3px solid #4FB286; outline-offset: 2px; }
+input, textarea { color: #210203; }
+input:focus, textarea:focus { outline: 2px solid #4FB286; outline-offset: 1px; }
+[disabled] { cursor: default; }
+
+/* One screen at a time, 393 × 852 like the boards */
+.screen { width: 393px; height: 852px; position: absolute; inset: 0; overflow: hidden; background: #F3EBDD; font-family: Montserrat, sans-serif; color: #210203; }
+.scroll { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.scroll::-webkit-scrollbar { display: none; }
+
+/* Popups sit over the live screen */
+.modal { position: absolute; inset: 0; z-index: 20; font-family: Montserrat, sans-serif; color: #210203; }
+.dim { position: absolute; inset: 0; background: rgba(33,2,3,.5); border: 0; padding: 0; width: 100%; cursor: pointer; }
+
+/* Small messages */
+.toast {
+  position: absolute; left: 50%; bottom: 118px; transform: translateX(-50%); z-index: 40;
+  background: #1E352F; color: #F3EBDD; font: 500 13px Montserrat, sans-serif;
+  padding: 10px 16px; border-radius: 8px; box-shadow: 0 6px 16px rgba(0,0,0,.3);
+  max-width: 320px; text-align: center; animation: toast-in .2s ease-out;
+}
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+
+.err { color: #B3141A; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.err::before { content: '!'; width: 16px; height: 16px; border-radius: 50%; background: #B3141A; color: #fff; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+
+/* Battle feedback */
+.hit { animation: hit .35s ease-out; }
+@keyframes hit { 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
+.bar > i { transition: width .35s ease-out; }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Headings take focus on screen change for screen readers, without a visible ring */
+h1[tabindex="-1"]:focus { outline: none; }
