@@ -1,0 +1,100 @@
+/* To-Do Tome — HiFi prototype.
+   Every screen is a 393 × 852 frame laid out at the coordinates of the Figma HiFi page. */
+
+html, body { margin: 0; height: 100%; }
+body { background: #2B2421; overflow: hidden; -webkit-font-smoothing: antialiased; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+#stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+#phone {
+  width: 393px; height: 852px; flex: none; position: relative; overflow: hidden;
+  background: #F3EBDD; color: #210203; font-family: Montserrat, sans-serif;
+  transform-origin: center center; border-radius: 34px;
+  box-shadow: 0 0 0 10px #15110F, 0 30px 80px rgba(0,0,0,.55);
+}
+#phone.full { border-radius: 0; box-shadow: none; }
+
+.scr { position: absolute; inset: 0; overflow: hidden; background: #F3EBDD; }
+.ab { position: absolute; margin: 0; }
+img.ab { display: block; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+
+/* Text */
+.t { white-space: nowrap; line-height: 1; }
+.m10 { font: 400 10px/12px Montserrat, sans-serif; }
+.m12 { font: 400 12px/12px Montserrat, sans-serif; }
+.m13 { font: 400 13px/15px Montserrat, sans-serif; }
+.m14 { font: 400 14px/16px Montserrat, sans-serif; }
+.m16 { font: 400 16px/16px Montserrat, sans-serif; }
+.m20 { font: 400 16px/20px Montserrat, sans-serif; }
+.sb { font-weight: 600; }
+.bd { font-weight: 700; }
+.lb { font-family: 'Libre Baskerville', Georgia, serif; }
+.cream { color: #F3EBDD; }
+.white { color: #F1F1F1; }
+.c { text-align: center; }
+.easy { color: #509F00; } .medium { color: #CF821D; } .hard { color: #DD030A; }
+
+/* Icons recoloured with masks */
+.ico { display: block; background: var(--c, #210203); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; pointer-events: none; }
+
+/* Surfaces */
+.card { background: #F1F1F1; border: 1px solid #210203; border-radius: 10px; box-shadow: 0 4px 4px rgba(0,0,0,.25); }
+.card.brown { border-color: #523C36; }
+.cream-card { background: #F3EBDD; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,.25); }
+.dark { background: #1E352F; color: #F3EBDD; }
+.track { background: #1E352F; border-radius: 10px; box-shadow: 0 4px 4px rgba(0,0,0,.25), inset 0 4px 4px rgba(0,0,0,.25); overflow: hidden; }
+.fill { background: #4FB286; border-radius: 10px; transition: width .45s ease-out; }
+
+/* Buttons are plain elements dressed as the design's shapes */
+
+:where(button.ab, a.ab) { font: inherit; color: inherit; padding: 0; border: 0; background: none; cursor: pointer; text-decoration: none; }
+button.ab:disabled { cursor: default; }
+.hot { background: transparent; border: 0; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 10px; border: 1px solid #210203; box-shadow: 0 4px 4px rgba(0,0,0,.25); font: 400 16px/20px Montserrat, sans-serif; }
+.btn.light { background: #F1F1F1; color: #210203; }
+.btn.dk { background: #1E352F; color: #F3EBDD; }
+.btn.off { background: #889086; border-color: #889086; color: #F3EBDD; box-shadow: none; }
+.btn.red { color: #DD030A; font-weight: 600; }
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid #4FB286; outline-offset: 2px; }
+button:active:not(:disabled) .press, button.btn:active:not(:disabled) { filter: brightness(.95); }
+
+/* Inputs inside the design's fields */
+.field { background: #F1F1F1; border-radius: 10px; border: 0; padding: 0 10px; font: 400 12px/15px Montserrat, sans-serif; color: #210203; }
+.field::placeholder { color: #8C8480; }
+textarea.field { padding: 8px 10px; resize: none; }
+.field.err { box-shadow: inset 0 0 0 2px #DD030A; }
+
+/* Scroll areas keep the design's look: no visible scrollbars */
+.scroll { overflow-y: auto; overflow-x: hidden; scrollbar-width: none; overscroll-behavior: contain; }
+.scroll::-webkit-scrollbar, .hscroll::-webkit-scrollbar { display: none; }
+.hscroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior: contain; scroll-snap-type: x proximity; }
+
+/* Popups */
+.scrim { position: absolute; inset: 0; background: rgba(0,0,0,.5); border: 0; width: 100%; padding: 0; cursor: pointer; z-index: 20; }
+.pop { z-index: 21; }
+.pop-frame { background: #1E352F; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.pop-body { background: #F3EBDD; border-radius: 8px; }
+.close { background: #F1F1F1; border-radius: 4px; display: block; }
+.modal-in { animation: pop .18s ease-out; }
+@keyframes pop { from { opacity: 0; transform: scale(.96); } }
+
+/* Messages */
+.toast {
+  position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%); z-index: 40;
+  background: #1E352F; color: #F3EBDD; font: 500 13px/17px Montserrat, sans-serif;
+  padding: 10px 16px; border-radius: 10px; box-shadow: 0 6px 16px rgba(0,0,0,.3);
+  max-width: 330px; text-align: center; animation: toast .2s ease-out;
+}
+@keyframes toast { from { opacity: 0; transform: translate(-50%, 8px); } }
+
+/* Battle feedback */
+.hit { animation: hit .4s ease-out; }
+@keyframes hit { 20% { transform: translateX(-7px); } 45% { transform: translateX(7px); } 70% { transform: translateX(-3px); } }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+h1.ab, h2.ab { margin: 0; }
+h1[tabindex="-1"]:focus { outline: none; }
+
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.pop[role=dialog]:focus { outline: none; }
