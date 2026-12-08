@@ -709,6 +709,7 @@ const ACT = {
     draft.err = null; open({ type: "created" });
   },
   addToList: () => {
+    track(draft.mode === "guild" ? "guild_quest_created" : "quest_created");
     const base = { id: "q" + Date.now().toString(36), title: draft.title.trim(), desc: draft.desc.trim(), due: draft.due, diff: draft.diff, status: "active" };
     if (draft.mode === "guild") {
       const others = S.guild.members.slice(0, 5).map((m) => m.id);
@@ -735,7 +736,7 @@ const ACT = {
   options: () => open({ type: "options" }),
   togglePin: () => { const x = q(route.p.id); x.pinned = !x.pinned; save(); close(); toast(x.pinned ? "Pinned to Home" : "Unpinned from Home"); },
   askDelete: () => open({ type: "del" }),
-  deleteQuest: () => { S.quests = S.quests.filter((x) => x.id !== route.p.id); save(); history = []; go("quests", { tab: "active" }, { replace: true }); toast("Quest deleted"); },
+  deleteQuest: () => { track("quest_deleted"); S.quests = S.quests.filter((x) => x.id !== route.p.id); save(); history = []; go("quests", { tab: "active" }, { replace: true }); toast("Quest deleted"); },
   battleBack: () => { const x = q(route.p.id); back(x && x.guild ? "gquests" : "quests"); },
 
   complete: () => {
@@ -755,7 +756,7 @@ const ACT = {
   claim: () => {
     const x = q(route.p.id), d = DIFF[x.diff];
     if (x.claimed) return;
-    x.claimed = true;
+    x.claimed = true; track("rewards_claimed");
     const p = S.player, from = p.level;
     p.gold += d.gold; p.lifetime++; p.xp += d.xp;
     while (p.xp >= xpToNext(p.level)) { p.xp -= xpToNext(p.level); p.level++; }
@@ -817,7 +818,7 @@ const ACT = {
   confirmBuy: (id) => {
     const s = skin(id);
     if (S.player.gold < s.price) { open({ type: "nogold", id }); return; }
-    S.player.gold -= s.price; S.player.owned.push(id); save();
+    S.player.gold -= s.price; S.player.owned.push(id); save(); track("skin_bought");
     open({ type: "unlocked", id });
   },
   equipNow: (id) => go("customize", { sel: id }),
@@ -840,6 +841,7 @@ const ACT = {
 };
 
 function finish(x) {
+  track(x.guild ? "guild_creature_defeated" : "creature_defeated");
   x.status = "done"; x.doneAt = Date.now(); x.claimed = false; x.pinned = false;
   save(); render();
   setTimeout(() => go("victory", { id: x.id }, { replace: true }), S.settings.motion ? 0 : 420);
@@ -867,7 +869,15 @@ function render(fresh) {
 function updateTitle() {
   const n = { home: "Home", quests: "Quests", battle: "Quest Battle", victory: "Victory", create: "New Quest", guild: "Guild", gquests: "Guild Quests", members: "Members", store: "Shop", profile: "Profile", customize: "Customize" }[route.name] || "";
   document.title = "To-Do Tome · " + n;
+  /* Microsoft Clarity: tag each screen and popup so recordings and heatmaps can be filtered by them */
+  try {
+    if (typeof window.clarity === "function") {
+      window.clarity("set", "screen", n || route.name);
+      if (modal) window.clarity("set", "popup", modal.type);
+    }
+  } catch (e) { /* analytics unavailable */ }
 }
+const track = (name) => { try { if (typeof window.clarity === "function") window.clarity("event", name); } catch (e) { /* analytics unavailable */ } };
 const focus = (sel) => setTimeout(() => { const el = document.querySelector(sel); if (el) el.focus(); }, 0);
 
 document.addEventListener("click", (e) => {
