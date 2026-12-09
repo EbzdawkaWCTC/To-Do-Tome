@@ -105,3 +105,9 @@ h1[tabindex="-1"]:focus { outline: none; }
 .btn.claim-b small { font: 600 13px/16px Montserrat, sans-serif; color: #523C36; }
 @keyframes claim-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
 .linkbtn { background: none; border: 0; color: #523C36; font: 500 14px/20px Montserrat, sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* Claim animation: tab bar shown under the rewards popup, flying coins and the gold counter over the Shop */
+.claim-nav { z-index: 22; pointer-events: none; }
+.claim-nav nav, .claim-nav a { pointer-events: auto; }
+.gold-badge { display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; box-sizing: border-box; background: #523C36; border: 1px solid #EFBF04; border-radius: 14px; color: #F3EBDD; font: 600 14px/26px Montserrat, sans-serif; box-shadow: 0 3px 6px rgba(0,0,0,.3); }
+.fly-coin { z-index: 30; filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); pointer-events: none; will-change: transform, opacity; }
