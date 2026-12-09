@@ -93,14 +93,39 @@ function go(name, p = {}, opts = {}) {
   if (history.length > 30) history.shift();
   route = { name, p };
   modal = null; ui = {};
+  startClaimTimer();
   render(true);
 }
 function back(fallback) {
   const prev = history.pop();
-  if (prev) { clearTimeout(timer); route = prev; modal = null; ui = {}; render(true); }
+  if (prev) { clearTimeout(timer); route = prev; modal = null; ui = {}; startClaimTimer(); render(true); }
   else go(fallback, {}, { replace: true });
 }
 function open(m) { modal = m; render(); }
+
+/* Task completion tracking: the task is claiming rewards on the Victory screen.
+   The timer starts each time a Victory screen with unclaimed rewards opens, and stops at the Claim tap. */
+let claimTimer = null;
+function startClaimTimer() {
+  claimTimer = null;
+  if (route.name !== "victory") return;
+  const x = S.quests.find((y) => y.id === route.p.id);
+  if (!x || x.claimed) return;
+  claimTimer = { id: x.id, t: Date.now() };
+  track("claim_screen_viewed");
+}
+const timeBucket = (sec) => (sec < 10 ? "0-10s" : sec < 30 ? "10-30s" : sec < 60 ? "30-60s" : "60s+");
+function trackCompleted(id) {
+  if (!claimTimer || claimTimer.id !== id) return;
+  const sec = (Date.now() - claimTimer.t) / 1000;
+  claimTimer = null;
+  try {
+    if (typeof window.clarity === "function") {
+      window.clarity("event", "completed");
+      window.clarity("set", "time_to_complete", timeBucket(sec));
+    }
+  } catch (e) { /* analytics unavailable */ }
+}
 function close() { modal = null; render(); }
 function toast(msg) {
   const ph = document.getElementById("phone");
@@ -823,7 +848,7 @@ const ACT = {
   claim: () => {
     const x = q(route.p.id), d = DIFF[x.diff];
     if (x.claimed) return;
-    x.claimed = true; track("rewards_claimed");
+    x.claimed = true; track("rewards_claimed"); trackCompleted(x.id);
     const p = S.player, from = p.level;
     const fx = { gold0: p.gold, xp0: p.xp, need0: xpToNext(p.level), gxp0: S.guild ? S.guild.xp : 0, gneed0: S.guild ? guildXpToNext(S.guild.level) : 1, glevel0: S.guild ? S.guild.level : 0 };
     p.gold += d.gold; p.lifetime++; p.xp += d.xp;
