@@ -18,6 +18,27 @@
         y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     })(window, document, "clarity", "script", "zpy9i3m7el");
   </script>
+  <!-- A/B test: Victory screen "Claim Rewards" button.
+       Each visitor is randomly given Version A or B, and keeps it on return visits (saved in localStorage, with a cookie as backup).
+       Preview a version with ?variant=a or ?variant=b. A preview doesn't change the visitor's saved version. -->
+  <script>
+    (function () {
+      var KEY = "tdt_ab_variant", v = null, preview = false;
+      var m = /[?&]variant=([ab])\b/i.exec(location.search);
+      if (m) { v = m[1].toUpperCase(); preview = true; }
+      if (!v) { try { v = localStorage.getItem(KEY); } catch (e) {} }
+      if (!v) { var c = /(?:^|; )tdt_ab_variant=([AB])/.exec(document.cookie); if (c) v = c[1]; }
+      if (v !== "A" && v !== "B") v = Math.random() < 0.5 ? "A" : "B";
+      if (!preview) {
+        try { localStorage.setItem(KEY, v); } catch (e) {}
+        document.cookie = KEY + "=" + v + "; max-age=31536000; path=/; SameSite=Lax";
+      }
+      window.TDT_VARIANT = v;
+      document.documentElement.setAttribute("data-variant", v);
+      window.clarity("set", "variant", v);
+      if (preview) window.clarity("set", "variant_preview", "yes");
+    })();
+  </script>
 </head>
 <body>
   <div id="stage"><main id="phone" aria-label="To-Do Tome"></main></div>

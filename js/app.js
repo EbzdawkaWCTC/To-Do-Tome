@@ -382,10 +382,21 @@ SCREENS.victory = () => {
   <div class="ab cream-card" style="${box(32, 607, 330, 108)}"></div>${tag(124, 613, "Rewards Earned")}
   ${ICO("i_laurels", 74, 653, 32)}${T(113, 661, `+${d.xp} XP`, "m16")}<div class="ab" style="${box(196, 654, 1, 34)}background:#210203"></div>${ICO("i_coins", 224, 653, 32)}${T(263, 661, `+${d.gold} Gold`, "m16")}
   ${x.guild ? TC(32, 692, 330, `Guild: +${d.xp} Guild XP  ·  +${d.gold} Guild Gold`, "m12", "line-height:16px") : ""}
-  ${x.claimed ? BTN(42, 726, 310, 48, "disabled", `${ICO("i_check", 0, 0, 32, "#F3EBDD", "position:relative")}<span>Rewards Claimed</span>`, "btn off")
-    : BTN(42, 726, 310, 48, A("claim"), `${ICO("i_check", 0, 0, 32, "#F3EBDD", "position:relative")}<span>Claim Rewards</span>`, "btn dk")}
-  ${BTN(42, 786, 310, 48, x.guild ? G("gquests") : A("tab", "quests"), `${ICO("i_book", 0, 0, 32, "#210203", "position:relative")}<span>${x.guild ? "View Guild Quests" : "View Quests"}</span>`, "btn light")}
+  ${victoryButtons(x, d)}
   </div>`;
+};
+/* A/B test. Version A: the original pair of equal buttons.
+   Version B (unclaimed rewards only): a larger gold Claim button showing the rewards, and "View Quests" shrunk to a text link. */
+const victoryButtons = (x, d) => {
+  const back = x.guild ? G("gquests") : A("tab", "quests");
+  const backLabel = x.guild ? "View Guild Quests" : "View Quests";
+  if (window.TDT_VARIANT === "B" && !x.claimed) {
+    return `${BTN(32, 724, 330, 66, A("claim"), `${ICO("i_check", 0, 0, 32, "#F3EBDD", "position:relative;filter:brightness(0)")}<span class="cb-stack"><span>Claim Rewards</span><small>+${d.xp} XP · +${d.gold} Gold</small></span>`, "btn claim-b")}
+  ${BTN(42, 802, 310, 32, back, backLabel, "linkbtn")}`;
+  }
+  return `${x.claimed ? BTN(42, 726, 310, 48, "disabled", `${ICO("i_check", 0, 0, 32, "#F3EBDD", "position:relative")}<span>Rewards Claimed</span>`, "btn off")
+    : BTN(42, 726, 310, 48, A("claim"), `${ICO("i_check", 0, 0, 32, "#F3EBDD", "position:relative")}<span>Claim Rewards</span>`, "btn dk")}
+  ${BTN(42, 786, 310, 48, back, `${ICO("i_book", 0, 0, 32, "#210203", "position:relative")}<span>${backLabel}</span>`, "btn light")}`;
 };
 
 /* New / Edit Quest */
@@ -589,19 +600,75 @@ MODALS.claimed = () => {
   if (!x.guild) {
     return popup(modal.levelUp ? "Level Up!" : "Rewards Claimed!", 228, `
       ${ICO("i_laurels", 92, 345, 26)}${T(124, 350, `+${d.xp} XP`, "m14", "line-height:17px")}${ICO("i_coins", 210, 345, 26)}${T(242, 350, `+${d.gold} Gold`, "m14", "line-height:17px")}
-      ${T(76, 385, `${p.xp} / ${need} XP`, "m12", "line-height:15px")}${T(316, 385, modal.levelUp ? `Now Lv. ${p.level}!` : `${need - p.xp} XP to Lv. ${p.level + 1}`, "m12" + (modal.levelUp ? " bd" : ""), "line-height:15px;transform:translateX(-100%)")}
-      ${bar(76, 405, 240, 12, pct(p.xp, need))}
-      ${pbtn(443, "View Quests", A("tab", "quests"), "dk")}${pbtn(497, "Back to Home", G("home"))}`).html;
+      ${T(76, 385, `<span class="xp-n">${fmt(fxStart() ? modal.fx.xp0 : p.xp)}</span> / ${need} XP`, "m12", "line-height:15px")}${T(316, 385, modal.levelUp ? `Now Lv. ${p.level}!` : `${need - p.xp} XP to Lv. ${p.level + 1}`, "m12" + (modal.levelUp ? " bd" : ""), "line-height:15px;transform:translateX(-100%)")}
+      ${bar(76, 405, 240, 12, fxStart() ? pct(modal.fx.xp0, modal.fx.need0) : pct(p.xp, need))}
+      ${pbtn(443, "View Quests", A("tab", "quests"), "dk")}${pbtn(497, "Back to Home", G("home"))}`).html + claimShop();
   }
   const g = S.guild, gneed = g ? guildXpToNext(g.level) : 1;
   return popup(modal.levelUp ? "Level Up!" : "Rewards Claimed!", 291, `
     ${TC(60, 309, 272, "You earned", "m12 bd", "line-height:15px")}
     ${ICO("i_laurels", 92, 332, 26)}${T(124, 337, `+${d.xp} XP`, "m14", "line-height:17px")}${ICO("i_coins", 210, 332, 26)}${T(242, 337, `+${d.gold} Gold`, "m14", "line-height:17px")}
     <div class="ab" style="${box(76, 370, 240, 1)}background:#A89C8C"></div>
-    ${g ? `${TC(60, 383, 272, esc(g.name) + " earned", "m12 bd", "line-height:15px")}${T(76, 405, "Guild Level " + g.level, "m12", "line-height:15px")}${T(316, 405, `${g.xp} / ${gneed} XP`, "m12", "line-height:15px;transform:translateX(-100%)")}
-      ${bar(76, 424, 240, 12, pct(g.xp, gneed))}${TC(60, 448, 272, `+${d.gold} Guild Gold  ·  ${fmt(g.gold)} total`, "m12", "line-height:15px")}` : ""}
-    ${pbtn(477, "View Guild Quests", G("gquests"), "dk")}${pbtn(531, "Back to Guild", G("guild"))}`).html;
+    ${g ? `${TC(60, 383, 272, esc(g.name) + " earned", "m12 bd", "line-height:15px")}${T(76, 405, "Guild Level " + g.level, "m12", "line-height:15px")}${T(316, 405, `<span class="xp-n">${fmt(fxStart() ? modal.fx.gxp0 : g.xp)}</span> / ${gneed} XP`, "m12", "line-height:15px;transform:translateX(-100%)")}
+      ${bar(76, 424, 240, 12, fxStart() ? pct(modal.fx.gxp0, modal.fx.gneed0) : pct(g.xp, gneed))}${TC(60, 448, 272, `+${d.gold} Guild Gold  ·  ${fmt(g.gold)} total`, "m12", "line-height:15px")}` : ""}
+    ${pbtn(477, "View Guild Quests", G("gquests"), "dk")}${pbtn(531, "Back to Guild", G("guild"))}`).html + claimShop();
 };
+/* Claim animation: the XP bar fills from its old value, and coins fly from "+Gold" into the Shop chest on the tab bar. */
+const fxStart = () => !!(modal && modal.fx && !modal.fx.done);
+const claimShop = () => {
+  const gold = fxStart() ? modal.fx.gold0 : S.player.gold;
+  return `<div class="ab claim-nav" style="${box(0, 0, 393, 852)}">${nav("")}
+  <div class="ab gold-badge" style="${box(209, 712, 120, 28)}">${IMG("i_coins", 8, 3, 20, 20, "position:absolute")}<span class="gold-n">${fmt(gold)}</span></div></div>`;
+};
+function claimFx() {
+  const fx = modal && modal.fx, ph = phone();
+  if (!fx || fx.done) return;
+  fx.done = true;   // any later re-render shows the final values
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { render(); return; }
+  const x = q(route.p.id), d = DIFF[x.diff];
+  // XP bar: grow to the new value; on a level-up, fill to the end, then start the new level from empty
+  const fill = ph.querySelector(".pop .fill");
+  if (fill) {
+    const full = fill.parentElement.clientWidth - 2;
+    const lvUp = x.guild ? fx.gLevelUp : modal.levelUp;
+    const end = x.guild ? (S.guild ? pct(S.guild.xp, guildXpToNext(S.guild.level)) : 0) : pct(S.player.xp, xpToNext(S.player.level));
+    fill.style.transition = "width .9s cubic-bezier(.3,.7,.3,1)";
+    const trk = fill.parentElement;
+    trk.animate([{ boxShadow: "0 0 0 0 rgba(79,178,134,0)" }, { boxShadow: "0 0 10px 3px rgba(79,178,134,.8)" }, { boxShadow: "0 0 0 0 rgba(79,178,134,0)" }], { duration: 1200, delay: 250 });
+    const n = ph.querySelector(".pop .xp-n");
+    const endXp = x.guild ? (S.guild ? S.guild.xp : 0) : S.player.xp;
+    const count = (a, b, ms) => { if (!n) return; const t0 = performance.now(); const step = (t) => { const k = Math.min(1, (t - t0) / ms); n.textContent = fmt(Math.round(a + (b - a) * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
+    setTimeout(() => {
+      if (!lvUp) { fill.style.width = Math.round(full * end) + "px"; count(x.guild ? fx.gxp0 : fx.xp0, endXp, 900); return; }
+      fill.style.width = full + "px";
+      setTimeout(() => { fill.style.transition = "none"; fill.style.width = "0px"; void fill.offsetWidth; fill.style.transition = "width .7s ease-out"; fill.style.width = Math.round(full * end) + "px"; count(0, endXp, 700); }, 950);
+    }, 250);
+  }
+  // Coins: from the "+Gold" reward to the Shop chest (centre 269, 798)
+  const sx = 223, sy = x.guild ? 345 : 358, tx = 269, ty = 798, N = 8;
+  const num = ph.querySelector(".gold-badge .gold-n"), badge = ph.querySelector(".gold-badge");
+  const chest = ph.querySelector('.claim-nav a[aria-label="Shop"] img');
+  let landed = 0;
+  for (let i = 0; i < N; i++) {
+    const c = document.createElement("img");
+    c.src = "img/i_coins.webp"; c.alt = ""; c.className = "ab fly-coin";
+    c.style.cssText = `left:${sx - 13}px;top:${sy - 13}px;width:26px;height:26px`;
+    ph.appendChild(c);
+    const dx = tx - sx, dy = ty - sy, side = (i % 2 ? 1 : -1) * (30 + i * 9);
+    const a = c.animate([
+      { transform: "translate(0,0) scale(.6)", opacity: 0 },
+      { transform: `translate(${side}px,${dy * 0.25}px) scale(1.15)`, opacity: 1, offset: 0.3 },
+      { transform: `translate(${dx * 0.7 + side * 0.3}px,${dy * 0.75}px) scale(1)`, opacity: 1, offset: 0.75 },
+      { transform: `translate(${dx}px,${dy}px) scale(.5)`, opacity: 0.2 },
+    ], { duration: 900, delay: 350 + i * 85, easing: "cubic-bezier(.45,0,.55,1)", fill: "both" });
+    a.onfinish = () => {
+      c.remove(); landed++;
+      if (num) num.textContent = fmt(Math.round(fx.gold0 + (d.gold * landed) / N));
+      if (chest) chest.animate([{ transform: "scale(1)" }, { transform: "scale(1.22) rotate(-6deg)" }, { transform: "scale(1)" }], { duration: 220 });
+      if (badge && landed === N) badge.animate([{ transform: "scale(1)" }, { transform: "scale(1.15)" }, { transform: "scale(1)" }], { duration: 300 });
+    };
+  }
+}
 MODALS.created = () => {
   const dr = draft, d = DIFF[dr.diff], hard = dr.diff === "hard";
   const c = CREATURE[dr.mode === "guild" ? "guild" : "solo"][dr.diff];
@@ -758,6 +825,7 @@ const ACT = {
     if (x.claimed) return;
     x.claimed = true; track("rewards_claimed");
     const p = S.player, from = p.level;
+    const fx = { gold0: p.gold, xp0: p.xp, need0: xpToNext(p.level), gxp0: S.guild ? S.guild.xp : 0, gneed0: S.guild ? guildXpToNext(S.guild.level) : 1, glevel0: S.guild ? S.guild.level : 0 };
     p.gold += d.gold; p.lifetime++; p.xp += d.xp;
     while (p.xp >= xpToNext(p.level)) { p.xp -= xpToNext(p.level); p.level++; }
     const st = S.stats; st.n++;
@@ -769,7 +837,9 @@ const ACT = {
       const g = S.guild; g.xp += d.xp; g.gold += d.gold; g.completed++;
       while (g.xp >= guildXpToNext(g.level)) { g.xp -= guildXpToNext(g.level); g.level++; }
     }
-    save(); open({ type: "claimed", levelUp: p.level > from });
+    fx.gLevelUp = !!(x.guild && S.guild && S.guild.level > fx.glevel0);
+    save(); open({ type: "claimed", levelUp: p.level > from, fx });
+    claimFx();
   },
 
   /* Guild */
