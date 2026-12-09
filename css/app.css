@@ -98,3 +98,10 @@ h1[tabindex="-1"]:focus { outline: none; }
 .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 .pop[role=dialog]:focus { outline: none; }
+
+/* A/B test, Version B: Victory screen Claim button */
+.btn.claim-b { background: #EFBF04; color: #210203; border: 2px solid #210203; border-radius: 12px; gap: 12px; box-shadow: 0 5px 0 #523C36, 0 8px 14px rgba(0,0,0,.3); animation: claim-pulse 1.8s ease-in-out infinite; }
+.btn.claim-b .cb-stack { display: flex; flex-direction: column; align-items: flex-start; font: 700 19px/22px Montserrat, sans-serif; }
+.btn.claim-b small { font: 600 13px/16px Montserrat, sans-serif; color: #523C36; }
+@keyframes claim-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+.linkbtn { background: none; border: 0; color: #523C36; font: 500 14px/20px Montserrat, sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

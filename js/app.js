@@ -382,10 +382,21 @@ SCREENS.victory = () => {
   <div class="ab cream-card" style="${box(32, 607, 330, 108)}"></div>${tag(124, 613, "Rewards Earned")}
   ${ICO("i_laurels", 74, 653, 32)}${T(113, 661, `+${d.xp} XP`, "m16")}<div class="ab" style="${box(196, 654, 1, 34)}background:#210203"></div>${ICO("i_coins", 224, 653, 32)}${T(263, 661, `+${d.gold} Gold`, "m16")}
   ${x.guild ? TC(32, 692, 330, `Guild: +${d.xp} Guild XP  ·  +${d.gold} Guild Gold`, "m12", "line-height:16px") : ""}
-  ${x.claimed ? BTN(42, 726, 310, 48, "disabled", `${ICO("i_check", 0, 0, 32, "#F3EBDD", "position:relative")}<span>Rewards Claimed</span>`, "btn off")
-    : BTN(42, 726, 310, 48, A("claim"), `${ICO("i_check", 0, 0, 32, "#F3EBDD", "position:relative")}<span>Claim Rewards</span>`, "btn dk")}
-  ${BTN(42, 786, 310, 48, x.guild ? G("gquests") : A("tab", "quests"), `${ICO("i_book", 0, 0, 32, "#210203", "position:relative")}<span>${x.guild ? "View Guild Quests" : "View Quests"}</span>`, "btn light")}
+  ${victoryButtons(x, d)}
   </div>`;
+};
+/* A/B test. Version A: the original pair of equal buttons.
+   Version B (unclaimed rewards only): a larger gold Claim button showing the rewards, and "View Quests" shrunk to a text link. */
+const victoryButtons = (x, d) => {
+  const back = x.guild ? G("gquests") : A("tab", "quests");
+  const backLabel = x.guild ? "View Guild Quests" : "View Quests";
+  if (window.TDT_VARIANT === "B" && !x.claimed) {
+    return `${BTN(32, 724, 330, 66, A("claim"), `${ICO("i_check", 0, 0, 32, "#F3EBDD", "position:relative;filter:brightness(0)")}<span class="cb-stack"><span>Claim Rewards</span><small>+${d.xp} XP · +${d.gold} Gold</small></span>`, "btn claim-b")}
+  ${BTN(42, 802, 310, 32, back, backLabel, "linkbtn")}`;
+  }
+  return `${x.claimed ? BTN(42, 726, 310, 48, "disabled", `${ICO("i_check", 0, 0, 32, "#F3EBDD", "position:relative")}<span>Rewards Claimed</span>`, "btn off")
+    : BTN(42, 726, 310, 48, A("claim"), `${ICO("i_check", 0, 0, 32, "#F3EBDD", "position:relative")}<span>Claim Rewards</span>`, "btn dk")}
+  ${BTN(42, 786, 310, 48, back, `${ICO("i_book", 0, 0, 32, "#210203", "position:relative")}<span>${backLabel}</span>`, "btn light")}`;
 };
 
 /* New / Edit Quest */
